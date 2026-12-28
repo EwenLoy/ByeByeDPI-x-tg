@@ -32,11 +32,10 @@ val releaseSigningReady = releaseKeystoreFile.exists() &&
 val buildGitHash: String = runCatching {
     val process = ProcessBuilder("git", "rev-parse", "--short", "HEAD")
         .directory(rootDir)
-        .redirectErrorStream(true)
+        .redirectError(ProcessBuilder.Redirect.DISCARD)
         .start()
     val output = process.inputStream.bufferedReader().readText().trim()
-    process.waitFor()
-    output.ifEmpty { "nogit" }
+    if (process.waitFor() == 0 && output.isNotEmpty()) output else "nogit"
 }.getOrElse { "nogit" }
 
 val buildTimeStamp: String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
@@ -54,8 +53,8 @@ android {
         minSdk = 21
         //noinspection OldTargetApi
         targetSdk = 34
-        versionCode = 30
-        versionName = "2.0.10"
+        versionCode = 31
+        versionName = "2.0.11"
 
         // Build stamp: shows up in diagnostics and in the log header.
         buildConfigField("String", "BUILD_STAMP", "\"$buildStamp\"")
