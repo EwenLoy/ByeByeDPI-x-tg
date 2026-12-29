@@ -11,4 +11,5 @@ data class Configuration(
     val dnsCryptEnabled: Boolean = false,
     val dnsCryptAddress: String = "127.0.0.1",
     val dnsCryptPort: Int = 5354,
+    val dnsCryptLogging: Boolean = false,
 )

@@ -48,7 +48,7 @@ Java_io_github_romanvht_byedpi_core_TProxyService_stopTunnel(__attribute__((unus
 }
 
 JNIEXPORT jint JNICALL
-Java_io_github_romanvht_byedpi_core_TProxyService_startDnsPump(JNIEnv *env, __attribute__((unused)) jobject thiz, jint fd, jstring address, jint port) {
+Java_io_github_romanvht_byedpi_core_TProxyService_startDnsPump(JNIEnv *env, __attribute__((unused)) jobject thiz, jint fd, jstring address, jint port, jboolean logging, jstring log_path) {
     const char *address_str = (*env)->GetStringUTFChars(env, address, NULL);
     if (!address_str) {
         return -1;
@@ -58,6 +58,14 @@ Java_io_github_romanvht_byedpi_core_TProxyService_startDnsPump(JNIEnv *env, __at
     memset(&config, 0, sizeof(config));
     strncpy(config.resolver_address, address_str, sizeof(config.resolver_address) - 1);
     config.resolver_port = (int) port;
+    config.logging = logging ? 1 : 0;
+    if (logging) {
+        const char *log_path_str = (*env)->GetStringUTFChars(env, log_path, NULL);
+        if (log_path_str) {
+            strncpy(config.log_path, log_path_str, sizeof(config.log_path) - 1);
+            (*env)->ReleaseStringUTFChars(env, log_path, log_path_str);
+        }
+    }
 
     int tunnel_fd = -1;
     int result = dns_pump_start((int) fd, &config, &tunnel_fd);

@@ -305,6 +305,9 @@ class MainActivity : BaseActivity() {
         updateStrategyButton()
         updateTgWsToggleButton()
         tgWsStatusHandler.post(tgWsStatusUpdater)
+        // Меню кэшируется: пересоздать, чтобы видимость «Логи DNSCrypt»
+        // обновилась после смены настроек DNSCrypt
+        invalidateOptionsMenu()
     }
 
     override fun onPause() {
@@ -332,6 +335,11 @@ class MainActivity : BaseActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        // Пункт «Логи DNSCrypt» виден только при включённом DNSCrypt и журнале
+        val prefs = getPreferences()
+        menu?.findItem(R.id.action_dns_crypt_logs)?.isVisible =
+            prefs.getBoolean("dns_crypt_enabled", false) &&
+                prefs.getBoolean("dns_crypt_logging", false)
         return true
     }
 
@@ -351,6 +359,11 @@ class MainActivity : BaseActivity() {
 
             R.id.action_tg_ws_logs -> {
                 startActivity(Intent(this, TgWsLogsActivity::class.java))
+                true
+            }
+
+            R.id.action_dns_crypt_logs -> {
+                startActivity(Intent(this, DnsCryptLogsActivity::class.java))
                 true
             }
 

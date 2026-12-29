@@ -163,6 +163,7 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         val dnsCryptEnabled = findPreferenceNotNull<SwitchPreference>("dns_crypt_enabled")
         val dnsCryptAddress = findPreferenceNotNull<EditTextPreference>("dns_crypt_address")
         val dnsCryptPort = findPreferenceNotNull<EditTextPreference>("dns_crypt_port")
+        val dnsCryptLogging = findPreferenceNotNull<SwitchPreference>("dns_crypt_logging")
         val proxy = findPreferenceNotNull<PreferenceCategory>("byedpi_proxy_category")
 
         val applistType = findPreferenceNotNull<ListPreference>("applist_type")
@@ -197,6 +198,11 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
                 dnsCryptEnabled.isVisible = true
                 dnsCryptAddress.isVisible = dnsCryptEnabled.isChecked
                 dnsCryptPort.isVisible = dnsCryptEnabled.isChecked
+                dnsCryptLogging.isVisible = dnsCryptEnabled.isChecked
+                dnsCryptAddress.summary = getString(
+                    R.string.dns_crypt_address_summary, dnsCryptAddress.text.orEmpty())
+                dnsCryptPort.summary = getString(
+                    R.string.dns_crypt_port_summary, dnsCryptPort.text.orEmpty())
 
                 when (applistType.value) {
                     "disable" -> {

@@ -120,6 +120,11 @@
             android:title="@string/dns_crypt_port_setting"
             android:defaultValue="5354" />
 
+        <SwitchPreference
+            android:key="dns_crypt_logging"
+            android:title="@string/dns_crypt_logging_setting"
+            android:defaultValue="false" />
+
         <ListPreference
             android:key="applist_type"
             android:icon="@drawable/ic_filter_list"

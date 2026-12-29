@@ -50,6 +50,7 @@
 #include <sys/epoll.h>
 #include <sys/eventfd.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -334,6 +335,26 @@ static int dns_format_answers(const uint8_t *data, size_t datalen, char *out, si
     return seen;
 }
 
+/*
+    Emits one DNS log line: logcat always, and when file logging is enabled
+    also the log file with a local "HH:MM:SS.mmm" prefix (the file has no
+    timestamps of its own).
+*/
+static FILE *g_log_file = NULL;
+
+static void dns_log_message(const char *msg) {
+    LOGI("%s", msg);
+    if (g_log_file != NULL) {
+        struct timeval tv;
+        gettimeofday(&tv, NULL);
+        struct tm tm;
+        localtime_r(&tv.tv_sec, &tm);
+        fprintf(g_log_file, "%02d:%02d:%02d.%03d  %s\n", tm.tm_hour, tm.tm_min,
+                tm.tm_sec, (int) (tv.tv_usec / 1000), msg);
+        fflush(g_log_file);
+    }
+}
+
 static void log_dns_query(const char *transport, uint32_t src_ip, uint16_t src_port,
                           const uint8_t *data, size_t datalen) {
     char question[160];
@@ -342,7 +363,10 @@ static void log_dns_query(const char *transport, uint32_t src_ip, uint16_t src_p
     char src[INET_ADDRSTRLEN];
     if (inet_ntop(AF_INET, &src_ip, src, sizeof(src)) == NULL)
         return;
-    LOGI("DNS query %s %s:%u -> %s", transport, src, (unsigned) src_port, question);
+    char msg[256];
+    snprintf(msg, sizeof(msg), "DNS query %s %s:%u -> %s", transport, src,
+             (unsigned) src_port, question);
+    dns_log_message(msg);
 }
 
 /* Logs a DNS response received from the resolver. */
@@ -354,12 +378,15 @@ static void log_dns_response(const char *transport, const uint8_t *data, size_t 
     int addrs = dns_format_answers(data, datalen, answers, sizeof(answers));
     const char *rcode = dns_rcode_name(data[3]);
     uint16_t ancount = read_net16(data + 6);
+    char msg[512];
     if (addrs > 0)
-        LOGI("DNS response %s %s rcode=%s answers=%u -> %s", transport, question,
-             rcode != NULL ? rcode : "?", (unsigned) ancount, answers);
+        snprintf(msg, sizeof(msg), "DNS response %s %s rcode=%s answers=%u -> %s",
+                 transport, question, rcode != NULL ? rcode : "?",
+                 (unsigned) ancount, answers);
     else
-        LOGI("DNS response %s %s rcode=%s answers=%u", transport, question,
-             rcode != NULL ? rcode : "?", (unsigned) ancount);
+        snprintf(msg, sizeof(msg), "DNS response %s %s rcode=%s answers=%u",
+                 transport, question, rcode != NULL ? rcode : "?", (unsigned) ancount);
+    dns_log_message(msg);
 }
 
 /*
@@ -1242,6 +1269,9 @@ int dns_pump_start(int tun_fd, const dns_pump_config *config, int *tunnel_fd_out
     g_ctx.config.resolver_port = config->resolver_port;
     strncpy(g_ctx.config.resolver_address, config->resolver_address,
             sizeof(g_ctx.config.resolver_address) - 1);
+    g_ctx.config.logging = config->logging;
+    strncpy(g_ctx.config.log_path, config->log_path,
+            sizeof(g_ctx.config.log_path) - 1);
 
     int sockpair[2];
     if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, sockpair)) {
@@ -1338,6 +1368,12 @@ int dns_pump_start(int tun_fd, const dns_pump_config *config, int *tunnel_fd_out
         return -1;
     }
 
+    if (config->logging && config->log_path[0] != '\0') {
+        g_log_file = fopen(config->log_path, "a");
+        if (g_log_file == NULL)
+            LOGW("Cannot open DNS log file %s: %s", config->log_path, strerror(errno));
+    }
+
     LOGI("DNS pump started, resolver %s:%d", config->resolver_address, config->resolver_port);
     return 0;
 }
@@ -1371,6 +1407,11 @@ void dns_pump_stop(void) {
     close(g_ctx.tunnel_fd);
     close(g_ctx.stop_fd);
     close(g_ctx.epoll_fd);
+
+    if (g_log_file != NULL) {
+        fclose(g_log_file);
+        g_log_file = NULL;
+    }
 
     LOGI("DNS pump stopped");
 }

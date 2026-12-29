@@ -22,6 +22,8 @@
     <string name="settings_unavailable">Disconnect first to access settings</string>
     <string name="title_settings">Settings</string>
     <string name="save_logs">Save logs</string>
+    <string name="dns_crypt_logs_title">DNSCrypt logs</string>
+    <string name="dns_crypt_logs_empty">No logs yet.\n\nEnable DNSCrypt in VPN mode settings and connect — queries and responses will appear here.</string>
     <string name="close_app">Force close</string>
     <string name="reset_settings">Reset settings</string>
     <string name="export_settings">Export settings</string>
@@ -86,7 +88,10 @@
     <string name="ipv6_setting">IPv6</string>
     <string name="dns_crypt_setting">DNSCrypt</string>
     <string name="dns_crypt_address_setting">DNSCrypt address</string>
+    <string name="dns_crypt_address_summary">DNSCrypt address (%1$s)</string>
     <string name="dns_crypt_port_setting">DNSCrypt port</string>
+    <string name="dns_crypt_port_summary">DNSCrypt port (%1$s)</string>
+    <string name="dns_crypt_logging_setting">Log DNS queries</string>
     <string name="byedpi_fake_offset_setting">Fake packet offset</string>
     <string name="byedpi_drop_sack_setting">Drop SACK</string>
     <string name="desync_udp_category">UDP</string>
@@ -249,6 +254,8 @@
     <string name="invalid_file_name">Invalid file name</string>
     <string name="replace_file_confirmation">The file already exists. Replace it?</string>
     <string name="replace">Replace</string>
+    <string name="dns_crypt_logs_shared">Logs saved: %1$s</string>
+    <string name="dns_crypt_logs_share_failed">Could not prepare logs for sharing</string>
     <string name="file_picker_unavailable">The device has no system file picker. Grant the app file access to continue.</string>
     <string name="grant_access">Grant access</string>
     <string name="storage_access_not_granted">File access was not granted</string>

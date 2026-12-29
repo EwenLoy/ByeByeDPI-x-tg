@@ -20,10 +20,13 @@
 #define DNS_PUMP_H
 
 #define DNS_ADDR_MAX 64
+#define DNS_PATH_MAX 256
 
 typedef struct dns_pump_config {
     char resolver_address[DNS_ADDR_MAX]; /* IPv4 address in dotted-quad notation */
     int resolver_port;                   /* UDP port of the DNSCrypt resolver */
+    int logging;                         /* non-zero: append DNS log lines to log_path */
+    char log_path[DNS_PATH_MAX];         /* absolute path of the DNS log file */
 } dns_pump_config;
 
 /*

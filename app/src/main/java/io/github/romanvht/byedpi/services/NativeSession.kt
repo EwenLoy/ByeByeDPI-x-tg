@@ -189,6 +189,7 @@ internal class NativeSession(
             data.getBoolean(EngineProtocol.DNS_CRYPT_ENABLED),
             data.getString(EngineProtocol.DNS_CRYPT_ADDRESS) ?: "127.0.0.1",
             data.getInt(EngineProtocol.DNS_CRYPT_PORT).takeIf { it in 1..65535 } ?: 5354,
+            data.getBoolean(EngineProtocol.DNS_CRYPT_LOGGING),
         )
         state = EngineProtocol.STATE_STARTING
         reply(EngineProtocol.CONFIGURED)
@@ -215,7 +216,11 @@ internal class NativeSession(
                     tunFd = fd
                     pumpEnabled = config.dnsCryptEnabled
                     val tunnelFd = if (pumpEnabled) {
-                        TProxyService.startDnsPump(fd.fd, config.dnsCryptAddress, config.dnsCryptPort)
+                        val logDir = java.io.File(service.cacheDir, "logs")
+                        logDir.mkdirs()
+                        val logPath = java.io.File(logDir, "dnscrypt-native.log").absolutePath
+                        TProxyService.startDnsPump(fd.fd, config.dnsCryptAddress, config.dnsCryptPort,
+                            config.dnsCryptLogging, logPath)
                     } else {
                         fd.fd
                     }

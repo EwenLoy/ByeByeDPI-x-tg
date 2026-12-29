@@ -29,6 +29,7 @@ internal object EngineProtocol {
     const val DNS_CRYPT_ENABLED = "dns_crypt_enabled"
     const val DNS_CRYPT_ADDRESS = "dns_crypt_address"
     const val DNS_CRYPT_PORT = "dns_crypt_port"
+    const val DNS_CRYPT_LOGGING = "dns_crypt_logging"
     const val PID = "pid"
     const val STATE = "state"
     const val ERROR = "error"

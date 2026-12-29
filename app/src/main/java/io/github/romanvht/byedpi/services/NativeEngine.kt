@@ -62,6 +62,7 @@ internal class NativeEngine(
                 dnsCryptEnabled = preferences.getBoolean("dns_crypt_enabled", false),
                 dnsCryptAddress = preferences.getStringNotNull("dns_crypt_address", "127.0.0.1"),
                 dnsCryptPort = preferences.getIntStringNotNull("dns_crypt_port", 5354),
+                dnsCryptLogging = preferences.getBoolean("dns_crypt_logging", false),
             )
         }
 
@@ -218,6 +219,7 @@ internal class NativeEngine(
                 putBoolean(EngineProtocol.DNS_CRYPT_ENABLED, configuration.dnsCryptEnabled)
                 putString(EngineProtocol.DNS_CRYPT_ADDRESS, configuration.dnsCryptAddress)
                 putInt(EngineProtocol.DNS_CRYPT_PORT, configuration.dnsCryptPort)
+                putBoolean(EngineProtocol.DNS_CRYPT_LOGGING, configuration.dnsCryptLogging)
             })
         }
         awaitStarted()
