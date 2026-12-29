@@ -58,6 +58,7 @@ internal class NativeSession(
     private var proxyThread: Thread? = null
     private var tunnelThread: Thread? = null
     private var tunFd: ParcelFileDescriptor? = null
+    private var pumpEnabled = false
     private var startJob: Job? = null
 
     val binder: IBinder get() = messenger.binder
@@ -102,6 +103,7 @@ internal class NativeSession(
                 proxy?.stopProxy()
                 tunnelThread?.join()
                 proxyThread?.join()
+                if (pumpEnabled) TProxyService.stopDnsPump()
                 tunFd?.close()
             } catch (e: Throwable) {
                 Log.w(TAG, "Failed to stop engine gracefully", e)
@@ -184,6 +186,9 @@ internal class NativeSession(
             data.getBoolean(EngineProtocol.IPV6),
             data.getString(EngineProtocol.APP_LIST_TYPE) ?: "disable",
             data.getStringArray(EngineProtocol.APPS)?.toList().orEmpty(),
+            data.getBoolean(EngineProtocol.DNS_CRYPT_ENABLED),
+            data.getString(EngineProtocol.DNS_CRYPT_ADDRESS) ?: "127.0.0.1",
+            data.getInt(EngineProtocol.DNS_CRYPT_PORT).takeIf { it in 1..65535 } ?: 5354,
         )
         state = EngineProtocol.STATE_STARTING
         reply(EngineProtocol.CONFIGURED)
@@ -208,6 +213,12 @@ internal class NativeSession(
                 createTunnel?.let { create ->
                     val fd = create(config)
                     tunFd = fd
+                    pumpEnabled = config.dnsCryptEnabled
+                    val tunnelFd = if (pumpEnabled) {
+                        TProxyService.startDnsPump(fd.fd, config.dnsCryptAddress, config.dnsCryptPort)
+                    } else {
+                        fd.fd
+                    }
                     val tunnelConfig = buildString {
                         appendLine("tunnel:")
                         appendLine("  mtu: 8500")
@@ -218,7 +229,7 @@ internal class NativeSession(
                         appendLine("  port: ${config.port}")
                         appendLine("  udp: udp")
                     }
-                    tunnelThread = runNative("HEV") { TProxyService.startTunnel(tunnelConfig, fd.fd) }
+                    tunnelThread = runNative("HEV") { TProxyService.startTunnel(tunnelConfig, tunnelFd) }
                     delay(100)
                 }
                 if (state != EngineProtocol.STATE_STOPPING) {

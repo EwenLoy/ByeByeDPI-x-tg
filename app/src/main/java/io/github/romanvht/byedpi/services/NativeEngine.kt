@@ -59,6 +59,9 @@ internal class NativeEngine(
                 ipv6 = preferences.getBoolean("ipv6_enable", false),
                 appListType = preferences.getStringNotNull("applist_type", "disable"),
                 apps = preferences.getSelectedApps(),
+                dnsCryptEnabled = preferences.getBoolean("dns_crypt_enabled", false),
+                dnsCryptAddress = preferences.getStringNotNull("dns_crypt_address", "127.0.0.1"),
+                dnsCryptPort = preferences.getIntStringNotNull("dns_crypt_port", 5354),
             )
         }
 
@@ -212,6 +215,9 @@ internal class NativeEngine(
                 putBoolean(EngineProtocol.IPV6, configuration.ipv6)
                 putString(EngineProtocol.APP_LIST_TYPE, configuration.appListType)
                 putStringArray(EngineProtocol.APPS, configuration.apps.toTypedArray())
+                putBoolean(EngineProtocol.DNS_CRYPT_ENABLED, configuration.dnsCryptEnabled)
+                putString(EngineProtocol.DNS_CRYPT_ADDRESS, configuration.dnsCryptAddress)
+                putInt(EngineProtocol.DNS_CRYPT_PORT, configuration.dnsCryptPort)
             })
         }
         awaitStarted()

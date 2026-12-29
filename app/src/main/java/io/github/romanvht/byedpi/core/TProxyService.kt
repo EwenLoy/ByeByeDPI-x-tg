@@ -8,4 +8,8 @@ object TProxyService {
     external fun startTunnel(config: String, fd: Int): Int
 
     external fun stopTunnel()
+
+    external fun startDnsPump(fd: Int, address: String, port: Int): Int
+
+    external fun stopDnsPump()
 }

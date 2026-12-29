@@ -1,8 +1,10 @@
 #include <dlfcn.h>
 #include <jni.h>
 #include <pthread.h>
+#include <string.h>
 
 #include "byedpi/error.h"
+#include "dns_pump.h"
 
 static pthread_once_t tunnel_once = PTHREAD_ONCE_INIT;
 static int (*tunnel_main)(const unsigned char *, unsigned int, int);
@@ -43,4 +45,33 @@ Java_io_github_romanvht_byedpi_core_TProxyService_stopTunnel(__attribute__((unus
     if (tunnel_quit) {
         tunnel_quit();
     }
+}
+
+JNIEXPORT jint JNICALL
+Java_io_github_romanvht_byedpi_core_TProxyService_startDnsPump(JNIEnv *env, __attribute__((unused)) jobject thiz, jint fd, jstring address, jint port) {
+    const char *address_str = (*env)->GetStringUTFChars(env, address, NULL);
+    if (!address_str) {
+        return -1;
+    }
+
+    struct dns_pump_config config;
+    memset(&config, 0, sizeof(config));
+    strncpy(config.resolver_address, address_str, sizeof(config.resolver_address) - 1);
+    config.resolver_port = (int) port;
+
+    int tunnel_fd = -1;
+    int result = dns_pump_start((int) fd, &config, &tunnel_fd);
+
+    (*env)->ReleaseStringUTFChars(env, address, address_str);
+
+    if (result < 0) {
+        return -1;
+    }
+
+    return (jint) tunnel_fd;
+}
+
+JNIEXPORT void JNICALL
+Java_io_github_romanvht_byedpi_core_TProxyService_stopDnsPump(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jobject thiz) {
+    dns_pump_stop();
 }

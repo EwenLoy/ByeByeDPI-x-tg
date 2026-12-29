@@ -103,6 +103,9 @@
     <string name="byedpi_tcp_fast_open_setting">TCP Fast Open</string>
     <string name="byedpi_udp_fake_count">Количество поддельных UDP</string>
     <string name="ipv6_setting">IPv6</string>
+    <string name="dns_crypt_setting">DNSCrypt</string>
+    <string name="dns_crypt_address_setting">DNSCrypt address</string>
+    <string name="dns_crypt_port_setting">DNSCrypt port</string>
     <string name="byedpi_fake_offset_setting">Смещение поддельных пакетов</string>
     <string name="byedpi_drop_sack_setting">Отбрасывать SACK</string>
     <string name="desync_udp_category">UDP</string>

@@ -12,7 +12,7 @@ set(BYE_DPI_SRC
     ${CMAKE_CURRENT_LIST_DIR}/byedpi/proxy.c
 )
 
-add_library(byedpi SHARED ${BYE_DPI_SRC} byedpi-jni.c hev-jni.c)
+add_library(byedpi SHARED ${BYE_DPI_SRC} byedpi-jni.c hev-jni.c dns_pump.c)
 target_include_directories(byedpi PRIVATE byedpi)
 
 target_compile_options(byedpi PRIVATE -std=c99 -O2 -Wall -Wno-unused -Wextra -Wno-unused-parameter -pedantic)
