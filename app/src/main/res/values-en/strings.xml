@@ -24,6 +24,7 @@
     <string name="save_logs">Save logs</string>
     <string name="dns_crypt_logs_title">DNSCrypt logs</string>
     <string name="dns_crypt_logs_empty">No logs yet.\n\nEnable DNSCrypt in VPN mode settings and connect — queries and responses will appear here.</string>
+    <string name="dns_crypt_resolver_dead">DNSCrypt resolver is not responding. Make sure it is running and reachable.</string>
     <string name="close_app">Force close</string>
     <string name="reset_settings">Reset settings</string>
     <string name="export_settings">Export settings</string>

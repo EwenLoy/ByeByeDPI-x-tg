@@ -35,6 +35,7 @@ import io.github.romanvht.byedpi.services.appStatus
 import io.github.romanvht.byedpi.utility.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -188,7 +189,18 @@ class MainActivity : BaseActivity() {
             try {
                 val (status, _) = appStatus
                 when (status) {
-                    AppStatus.Halted -> start()
+                    // Проверка резолвера при нажатии: при включённом DNSCrypt и мёртвом
+                    // резолвере обход не запускаем — DNS в туннеле всё равно не работал бы
+                    AppStatus.Halted -> lifecycleScope.launch {
+                        val resolverAlive = withContext(Dispatchers.IO) {
+                            isDnsCryptResolverAlive(applicationContext)
+                        }
+                        if (resolverAlive) start()
+                        else Toast.makeText(
+                            this@MainActivity, R.string.dns_crypt_resolver_dead, Toast.LENGTH_LONG
+                        ).show()
+                    }
+
                     AppStatus.Running -> stop()
                 }
             } catch (e: Exception) {

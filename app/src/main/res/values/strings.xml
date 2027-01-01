@@ -113,6 +113,7 @@
     <string name="dns_crypt_port_setting">DNSCrypt port</string>
     <string name="dns_crypt_port_summary">DNSCrypt port (%1$s)</string>
     <string name="dns_crypt_logging_setting">Логировать DNS-запросы</string>
+    <string name="dns_crypt_resolver_dead">DNSCrypt-резолвер не отвечает. Проверьте, что он запущен и доступен.</string>
     <string name="byedpi_fake_offset_setting">Смещение поддельных пакетов</string>
     <string name="byedpi_drop_sack_setting">Отбрасывать SACK</string>
     <string name="desync_udp_category">UDP</string>
