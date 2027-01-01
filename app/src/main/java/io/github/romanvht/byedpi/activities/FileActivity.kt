@@ -1,7 +1,7 @@
 package io.github.romanvht.byedpi.activities
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -39,6 +39,7 @@ class FileActivity : BaseActivity() {
 
         private const val STATE_CURRENT_DIRECTORY = "current_directory"
         private const val STATE_EXTERNAL_REQUEST = "external_request_active"
+        private const val STATE_FALLBACK_PICKER = "fallback_picker_active"
         private const val TAG = "FileActivity"
     }
 
@@ -49,6 +50,7 @@ class FileActivity : BaseActivity() {
     private var currentDirectory: File? = null
     private var entries = emptyList<Entry>()
     private var externalRequestActive = false
+    private var fallbackPickerActive = false
     private val mode by lazy { intent.getStringExtra(EXTRA_MODE) ?: MODE_OPEN }
     private val type by lazy { intent.getStringExtra(EXTRA_TYPE) ?: TYPE_SETTINGS }
     private val mimeType get() = if (type == TYPE_LOGS) "text/plain" else "application/json"
@@ -106,6 +108,7 @@ class FileActivity : BaseActivity() {
         savePanel = findViewById(R.id.save_panel)
         fileNameView = findViewById(R.id.file_name)
         externalRequestActive = savedInstanceState?.getBoolean(STATE_EXTERNAL_REQUEST) ?: false
+        fallbackPickerActive = savedInstanceState?.getBoolean(STATE_FALLBACK_PICKER) ?: false
 
         savePanel.visibility = if (mode == MODE_CREATE) View.VISIBLE else View.GONE
         fileNameView.setText(defaultFileName)
@@ -118,10 +121,10 @@ class FileActivity : BaseActivity() {
         })
 
         if (!externalRequestActive) {
-            when {
-                PermissionUtils.hasStorageAccess(this) -> showInitialDirectory(savedInstanceState)
-                hasSystemFilePicker() -> openSystemFilePicker()
-                else -> showStorageAccessDialog()
+            if (fallbackPickerActive) {
+                openFallbackPicker(savedInstanceState)
+            } else {
+                openSystemFilePicker()
             }
         }
     }
@@ -130,6 +133,7 @@ class FileActivity : BaseActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_CURRENT_DIRECTORY, currentDirectory?.absolutePath)
         outState.putBoolean(STATE_EXTERNAL_REQUEST, externalRequestActive)
+        outState.putBoolean(STATE_FALLBACK_PICKER, fallbackPickerActive)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -212,18 +216,22 @@ class FileActivity : BaseActivity() {
         return false
     }
 
-    private fun hasSystemFilePicker(): Boolean {
-        if (packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return false
-        return packageManager.resolveActivity(systemFileIntent(), PackageManager.MATCH_DEFAULT_ONLY) != null
-    }
-
     private fun openSystemFilePicker() {
         try {
             externalRequestActive = true
             systemFileLauncher.launch(systemFileIntent())
-        } catch (exception: Exception) {
+        } catch (exception: ActivityNotFoundException) {
             Log.e(TAG, "Failed to open system file picker", exception)
             externalRequestActive = false
+            openFallbackPicker(null)
+        }
+    }
+
+    private fun openFallbackPicker(savedInstanceState: Bundle?) {
+        fallbackPickerActive = true
+        if (PermissionUtils.hasStorageAccess(this)) {
+            showInitialDirectory(savedInstanceState)
+        } else {
             showStorageAccessDialog()
         }
     }

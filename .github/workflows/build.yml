@@ -40,12 +40,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Restore signing keystore
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::KEYSTORE_BASE64 secret is not set; release APKs will be unsigned"
-            exit 0
+            echo "::error::Set KEYSTORE_BASE64 to the new release keystore before publishing."
+            exit 1
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
           test -s app/release.keystore && echo "Signing keystore restored from secrets"
@@ -58,6 +59,22 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
+
+      - name: Verify release APK signing
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          apksigner=$(find "${ANDROID_HOME:?}/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$apksigner"
+          # Public certificate fingerprint of the key exposed in repository history.
+          revoked_cert=5d39a760c840d3f6ad25a49c419f46c4dd0df70126eb2cf7f1c85ecc0cc9ba00
+          for apk in app/build/outputs/apk/release/*.apk; do
+            certs=$("$apksigner" verify --print-certs "$apk")
+            if grep -Fq "certificate SHA-256 digest: $revoked_cert" <<< "$certs"; then
+              echo "::error::${apk##*/} is signed with the exposed release key. Configure a new signing key."
+              exit 1
+            fi
+          done
 
       - name: Determine release tag
         id: tag
