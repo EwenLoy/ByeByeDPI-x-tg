@@ -27,9 +27,13 @@
     <string name="title_settings">Настройки</string>
     <string name="save_logs">Сохранить логи</string>
 <string name="tg_ws_logs_title">Логи TG WS</string>
+<string name="dns_crypt_logs_title">Логи DNSCrypt</string>
 <string name="tg_ws_logs_empty">Логов пока нет.\n\nВключи TG WS прокси (зелёная кнопка) и попробуй подключить Telegram — события появятся здесь.</string>
+<string name="dns_crypt_logs_empty">Логов пока нет.\n\nВключи DNSCrypt в настройках VPN-режима и подключись — запросы и ответы появятся здесь.</string>
 <string name="tg_ws_logs_clear">Очистить</string>
 <string name="tg_ws_logs_share">Поделиться</string>
+<string name="dns_crypt_logs_shared">Логи сохранены: %1$s</string>
+<string name="dns_crypt_logs_share_failed">Не удалось подготовить логи для отправки</string>
 <string name="test_tg_ws_service_on">Сервис TG WS: запущен</string>
 <string name="test_tg_ws_service_off">Сервис TG WS: НЕ запущен — включи зелёную кнопку</string>
 <string name="test_tg_ws_port_ok">Локальный порт 127.0.0.1:%1$d: отвечает</string>
@@ -103,6 +107,13 @@
     <string name="byedpi_tcp_fast_open_setting">TCP Fast Open</string>
     <string name="byedpi_udp_fake_count">Количество поддельных UDP</string>
     <string name="ipv6_setting">IPv6</string>
+    <string name="dns_crypt_setting">DNSCrypt</string>
+    <string name="dns_crypt_address_setting">DNSCrypt address</string>
+    <string name="dns_crypt_address_summary">DNSCrypt address (%1$s)</string>
+    <string name="dns_crypt_port_setting">DNSCrypt port</string>
+    <string name="dns_crypt_port_summary">DNSCrypt port (%1$s)</string>
+    <string name="dns_crypt_logging_setting">Логировать DNS-запросы</string>
+    <string name="dns_crypt_resolver_dead">DNSCrypt-резолвер не отвечает. Проверьте, что он запущен и доступен.</string>
     <string name="byedpi_fake_offset_setting">Смещение поддельных пакетов</string>
     <string name="byedpi_drop_sack_setting">Отбрасывать SACK</string>
     <string name="desync_udp_category">UDP</string>

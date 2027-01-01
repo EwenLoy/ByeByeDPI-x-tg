@@ -32,6 +32,7 @@ import io.github.romanvht.byedpi.services.TestService
 import io.github.romanvht.byedpi.services.appStatus
 import io.github.romanvht.byedpi.utility.HistoryUtils
 import io.github.romanvht.byedpi.utility.getPreferences
+import io.github.romanvht.byedpi.utility.isDnsCryptResolverAlive
 import io.github.romanvht.byedpi.utility.mode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -86,9 +87,22 @@ class TestActivity : BaseActivity() {
         startStopButton.setOnClickListener {
             startStopButton.isClickable = false
 
-            if (isTesting) TestService.stop() else TestService.start(this)
-
-            startStopButton.postDelayed({ startStopButton.isClickable = true }, 1000)
+            if (isTesting) {
+                TestService.stop()
+                startStopButton.postDelayed({ startStopButton.isClickable = true }, 1000)
+            } else {
+                // Проверка резолвера перед стартом: при включённом DNSCrypt и мёртвом
+                // резолвере тест не запускаем — он лишь провисал бы на DNS-таймаутах
+                lifecycleScope.launch {
+                    val resolverAlive =
+                        withContext(Dispatchers.IO) { isDnsCryptResolverAlive(applicationContext) }
+                    if (resolverAlive) TestService.start(this@TestActivity)
+                    else Toast.makeText(
+                        this@TestActivity, R.string.dns_crypt_resolver_dead, Toast.LENGTH_LONG
+                    ).show()
+                    startStopButton.postDelayed({ startStopButton.isClickable = true }, 1000)
+                }
+            }
         }
 
         startStopButton.setOnFocusChangeListener { _, hasFocus ->

@@ -271,7 +271,7 @@ class TestService : Service() {
                         "::", "[::]" -> "::1"
                         else -> configuration.host
                     }
-                    SiteCheckUtils(host, configuration.port).checkSitesAsync(
+                    SiteCheckUtils(host, configuration.port, settings.dnsCryptAddress, settings.dnsCryptPort, settings.ipv6, settings.dnsIp).checkSitesAsync(
                         sites = settings.sites,
                         requestsCount = settings.requestsCount,
                         requestTimeout = settings.requestTimeout,
@@ -346,9 +346,18 @@ class TestService : Service() {
         val requestsCount = prefs.getIntStringNotNull("byedpi_proxytest_requests", 1).coerceAtLeast(1)
         val requestTimeout = prefs.getLongStringNotNull("byedpi_proxytest_timeout", 5).coerceAtLeast(1)
         val requestLimit = prefs.getIntStringNotNull("byedpi_proxytest_limit", 20).coerceAtLeast(1)
+        val dnsCryptEnabled = prefs.getBoolean("dns_crypt_enabled", false)
+        val dnsCryptAddress = if (dnsCryptEnabled) {
+            prefs.getStringNotNull("dns_crypt_address", "127.0.0.1").ifBlank { null }
+        } else {
+            null
+        }
+        val dnsCryptPort = prefs.getIntStringNotNull("dns_crypt_port", 5354)
+        val ipv6 = prefs.getBoolean("ipv6_enable", false)
+        val dnsIp = prefs.getStringNotNull("dns_ip", "1.1.1.1").ifBlank { null }
         DomainListUtils.syncLists(this)
         return TestSettings(DomainListUtils.getActiveDomains(this).toList(), commands, host, port,
-            delaySec, requestsCount, requestTimeout, requestLimit)
+            delaySec, requestsCount, requestTimeout, requestLimit, dnsCryptAddress, dnsCryptPort, ipv6, dnsIp)
     }
 
     private fun resetStrategyResult(strategy: StrategyResult, settings: TestSettings) {

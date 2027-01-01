@@ -35,6 +35,7 @@ import io.github.romanvht.byedpi.services.appStatus
 import io.github.romanvht.byedpi.utility.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -188,7 +189,18 @@ class MainActivity : BaseActivity() {
             try {
                 val (status, _) = appStatus
                 when (status) {
-                    AppStatus.Halted -> start()
+                    // Проверка резолвера при нажатии: при включённом DNSCrypt и мёртвом
+                    // резолвере обход не запускаем — DNS в туннеле всё равно не работал бы
+                    AppStatus.Halted -> lifecycleScope.launch {
+                        val resolverAlive = withContext(Dispatchers.IO) {
+                            isDnsCryptResolverAlive(applicationContext)
+                        }
+                        if (resolverAlive) start()
+                        else Toast.makeText(
+                            this@MainActivity, R.string.dns_crypt_resolver_dead, Toast.LENGTH_LONG
+                        ).show()
+                    }
+
                     AppStatus.Running -> stop()
                 }
             } catch (e: Exception) {
@@ -305,6 +317,9 @@ class MainActivity : BaseActivity() {
         updateStrategyButton()
         updateTgWsToggleButton()
         tgWsStatusHandler.post(tgWsStatusUpdater)
+        // Меню кэшируется: пересоздать, чтобы видимость «Логи DNSCrypt»
+        // обновилась после смены настроек DNSCrypt
+        invalidateOptionsMenu()
     }
 
     override fun onPause() {
@@ -332,6 +347,11 @@ class MainActivity : BaseActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        // Пункт «Логи DNSCrypt» виден только при включённом DNSCrypt и журнале
+        val prefs = getPreferences()
+        menu?.findItem(R.id.action_dns_crypt_logs)?.isVisible =
+            prefs.getBoolean("dns_crypt_enabled", false) &&
+                prefs.getBoolean("dns_crypt_logging", false)
         return true
     }
 
@@ -351,6 +371,11 @@ class MainActivity : BaseActivity() {
 
             R.id.action_tg_ws_logs -> {
                 startActivity(Intent(this, TgWsLogsActivity::class.java))
+                true
+            }
+
+            R.id.action_dns_crypt_logs -> {
+                startActivity(Intent(this, DnsCryptLogsActivity::class.java))
                 true
             }
 

@@ -160,6 +160,10 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         val privateDns = findPreferenceNotNull<Preference>("private_dns")
         val privateDnsState = PrivateDnsUtils.getState(requireContext())
         val ipv6 = findPreferenceNotNull<SwitchPreference>("ipv6_enable")
+        val dnsCryptEnabled = findPreferenceNotNull<SwitchPreference>("dns_crypt_enabled")
+        val dnsCryptAddress = findPreferenceNotNull<EditTextPreference>("dns_crypt_address")
+        val dnsCryptPort = findPreferenceNotNull<EditTextPreference>("dns_crypt_port")
+        val dnsCryptLogging = findPreferenceNotNull<SwitchPreference>("dns_crypt_logging")
         val proxy = findPreferenceNotNull<PreferenceCategory>("byedpi_proxy_category")
 
         val applistType = findPreferenceNotNull<ListPreference>("applist_type")
@@ -191,6 +195,14 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
             Mode.VPN -> {
                 dns.isVisible = privateDnsState !is PrivateDnsState.Configured
                 ipv6.isVisible = true
+                dnsCryptEnabled.isVisible = true
+                dnsCryptAddress.isVisible = dnsCryptEnabled.isChecked
+                dnsCryptPort.isVisible = dnsCryptEnabled.isChecked
+                dnsCryptLogging.isVisible = dnsCryptEnabled.isChecked
+                dnsCryptAddress.summary = getString(
+                    R.string.dns_crypt_address_summary, dnsCryptAddress.text.orEmpty())
+                dnsCryptPort.summary = getString(
+                    R.string.dns_crypt_port_summary, dnsCryptPort.text.orEmpty())
 
                 when (applistType.value) {
                     "disable" -> {
@@ -212,6 +224,9 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
             Mode.Proxy -> {
                 dns.isVisible = false
                 ipv6.isVisible = false
+                dnsCryptEnabled.isVisible = false
+                dnsCryptAddress.isVisible = false
+                dnsCryptPort.isVisible = false
                 applistType.isVisible = false
                 selectedApps.isVisible = false
             }

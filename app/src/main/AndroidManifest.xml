@@ -78,6 +78,12 @@
             android:exported="false"/>
 
         <activity
+            android:name=".activities.DnsCryptLogsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="@string/dns_crypt_logs_title"
+            android:exported="false"/>
+
+        <activity
             android:name=".activities.TestSettingsActivity"
             android:label="@string/title_settings"
             android:exported="false"/>
